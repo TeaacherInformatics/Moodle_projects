@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f6fc">
+<title>Практическая работа «Сохранение растрового графического изображения в разных форматах»</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#17162a; --muted:#55566e; --paper:#fff; --bg:#f6f6fc; --line:#e3e3ef;
+  --accent:#5038cf; --accent-dark:#3d25aa; --tint:#eeeaff;
+  --good:#075d45; --good-bg:#e4f6ef; --warn:#7e3f18; --warn-bg:#fff2e5;
+  --radius:26px; --shadow:0 16px 50px -35px #24215855;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Liberation Sans","DejaVu Sans",sans-serif;
+  font-size:100%; color:var(--ink); background:var(--bg);
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {margin:0; line-height:1.6; font-family:inherit}
+img,canvas,svg {max-width:100%}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3 {line-height:1.12; letter-spacing:-.033em; text-wrap:balance}
+h1 {font-size:clamp(2rem,4.12vw,4.2rem); font-weight:760; letter-spacing:-.057em}
+h2 {font-size:clamp(1.72rem,3.15vw,2.75rem)}
+h3 {font-size:1.22rem}
+p {overflow-wrap:anywhere}
+a {color:var(--accent-dark); text-underline-offset:.2em}
+button,input,select {font:inherit}
+button,select,summary,input[type="range"] {touch-action:manipulation}
+button {cursor:pointer}
+:focus-visible {outline:3px solid #6a41e6; outline-offset:4px}
+[hidden] {display:none!important}
+section[id],article[id] {scroll-margin-top:20px}
+.shell {width:min(1184px,calc(100% - 56px)); margin:auto}
+.icon {width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle}
+.top {background:#fbfaff; border-bottom:1px solid var(--line)}
+.top .shell {min-height:72px; display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:10px; padding-bottom:10px}
+.brand {display:flex; align-items:center; color:var(--ink); font-size:.91rem; font-weight:730; text-decoration:none}
+.brand-icon {width:35px; height:35px; display:grid; place-items:center; background:#241958; color:#f5eaff; border-radius:11px; flex:none; margin-right:10px}
+nav {display:flex; flex-wrap:wrap}
+nav a + a {margin-left:clamp(7px,2vw,24px)}
+nav a {color:var(--muted); font-weight:660; font-size:.91rem; display:inline-flex; align-items:center; min-height:44px; padding-left:5px; padding-right:5px; text-decoration:none}
+nav a:hover {color:var(--accent-dark); text-decoration:underline}
+main {padding-bottom:30px}
+.hero-wrap {background:radial-gradient(ellipse at 84% 26%,#e9e1ff,transparent 50%),radial-gradient(ellipse at 13% 90%,#eef0ff,transparent 56%),linear-gradient(156deg,#fbfaff,#f5f3ff 65%,#f5f6fc); border-bottom:1px solid #e9e5f5}
+.hero {display:grid; grid-template-columns:1.07fr 1fr; align-items:center; gap:clamp(24px,4vw,58px); padding-top:clamp(40px,6vw,86px); padding-bottom:clamp(40px,6vw,86px)}
+.hero>* {min-width:0}
+.eyebrow {color:#4932a8; font-size:.82rem; font-weight:780; letter-spacing:.095em; text-transform:uppercase; margin-bottom:16px}
+.lead {margin:21px 0 25px; color:var(--muted); font-size:clamp(1.03rem,1.65vw,1.21rem); max-width:47ch}
+.btn {border:1px solid transparent; border-radius:12px; min-height:46px; padding:10px 18px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:.94rem; font-weight:710; text-decoration:none; line-height:1.25; text-align:center}
+.btn-main {background:var(--accent); color:white; box-shadow:0 6px 16px #4b36c72b}
+.btn-main:hover {background:var(--accent-dark)}
+.btn-light {background:#f6f4ff; border-color:#ded9f4; color:#3d2a88}
+.btn-light:hover {background:#eeebff}
+.btn:disabled {opacity:.58; cursor:default}
+.hero-art {margin:0; padding:12px; border:1px solid #fff; border-radius:26px; background:#ffffffae; box-shadow:0 25px 62px -25px #3d24796b}
+.art-toolbar,.art-dock {display:flex; justify-content:space-between; align-items:center; gap:8px}
+.art-toolbar {padding:5px 7px 12px; color:#493d66; font-size:.83rem; font-weight:690}
+.tool-icons {display:flex; align-items:center; gap:8px}
+.tool-icons .icon {width:18px; height:18px}
+.art-frame {position:relative; overflow:hidden; border-radius:17px; background:linear-gradient(#3d3083,#f589c7 55%,#382057)}
+.art-frame canvas {display:block; width:100%; height:auto}
+.pixel-detail {position:absolute; right:6%; bottom:10%; width:25%; aspect-ratio:1; border:3px solid white; border-radius:13px; overflow:hidden; box-shadow:0 14px 25px #160e3c64}
+.pixel-detail canvas {height:100%; image-rendering:pixelated}
+.pixel-detail svg {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.art-dock {padding:12px 7px 3px; color:#524965; font-size:.83rem; font-weight:640; flex-wrap:wrap}
+.swatches {display:flex; gap:4px}
+.swatches i {width:16px; height:16px; border-radius:4px; box-shadow:inset 0 0 0 1px #1e0e4340}
+.overview {display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:24px; margin-bottom:58px}
+.info {display:flex; align-items:flex-start; padding:19px 21px; background:var(--paper); border:1px solid var(--line); border-radius:18px}
+.info .icon,.reference-icon {color:#4932a8; background:var(--tint); width:40px; height:40px; padding:9px; border-radius:11px}
+.info .icon {margin-right:14px}
+.info h2 {font-size:1rem; letter-spacing:0; margin-bottom:4px}
+.info p {font-size:.97rem; color:var(--muted)}
+.section-head {margin-bottom:20px}
+.section-head p {margin-top:7px; color:var(--muted)}
+.reference {margin-bottom:58px}
+.reference-grid {display:grid; grid-template-columns:1.1fr .9fr; gap:16px}
+.ref-card {background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:clamp(17px,3vw,27px); min-width:0}
+.ref-card p,.format-row p {color:var(--muted); margin-top:7px}
+.formula-strip {margin:15px 0; padding:12px 15px; background:#eeeaff; border-radius:12px; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:1.18rem; font-weight:715; color:#31216d; font-variant-numeric:tabular-nums}
+.format-row {display:grid; grid-template-columns:60px 1fr; gap:13px; align-items:start; margin-top:13px}
+.format-row p {margin:0}
+.file-type {display:inline-grid; place-items:center; width:60px; min-height:32px; border-radius:8px; font-weight:790; font-size:.81rem; letter-spacing:.045em}
+.bmp {background:#e1f7ec; color:#125b49}
+.gif {background:#eee5ff; color:#543098}
+.jpeg {background:#ffe7f1; color:#8c2855}
+.source-note {margin-top:12px; color:var(--muted); font-size:.9rem}
+.work-head {display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:13px}
+.progress-box {width:min(100%,230px)}
+.progress-box label {display:block; font-size:.9rem; color:var(--muted); font-weight:680}
+progress {width:100%; height:8px; accent-color:var(--accent); vertical-align:middle; border:0; border-radius:100px; background:#e6e1ff}
+progress::-webkit-progress-bar {background:#e6e1ff; border-radius:100px}
+progress::-webkit-progress-value {background:var(--accent); border-radius:100px}
+progress::-moz-progress-bar {background:var(--accent); border-radius:100px}
+.task {--task-color:#6848de; --task-bg:#eeeaff; background:var(--paper); border:1px solid var(--line); border-top:3px solid var(--task-color); border-radius:var(--radius); padding:clamp(17px,3.5vw,34px); margin-top:20px; box-shadow:var(--shadow)}
+.task:nth-of-type(2) {--task-color:#097760; --task-bg:#e0f7ed}
+.task:nth-of-type(3) {--task-color:#a33f77; --task-bg:#ffebf4}
+.task:nth-of-type(4) {--task-color:#4f58d0; --task-bg:#e8eaff}
+.task:nth-of-type(5) {--task-color:#a95422; --task-bg:#fff0e0}
+.task-heading {display:flex; align-items:center; margin-bottom:12px}
+.task-number {display:grid; place-items:center; font-weight:770; width:38px; height:38px; border-radius:11px; background:var(--task-bg); color:var(--task-color); flex:none; margin-right:13px}
+.task-heading h3 {font-size:clamp(1.25rem,2.6vw,1.67rem)}
+.task p + p {margin-top:8px}
+.task-content {margin-top:18px}
+.task-controls {display:flex; flex-wrap:wrap; margin-top:12px}
+.task-controls .btn {margin-top:9px; margin-right:9px}
+.feedback {margin-top:13px; padding:12px 14px; border-radius:12px; color:var(--warn); background:var(--warn-bg)}
+.feedback.good {color:var(--good); background:var(--good-bg)}
+.hint,.solution {margin-top:12px; padding:13px 15px; border-radius:12px; background:#f4f2fe; color:#382b61}
+.solution {border:1px solid var(--line); background:#f8f8fc; color:var(--ink); padding-top:0; padding-bottom:0}
+summary {font-weight:690; cursor:pointer; min-height:44px; padding-top:10px; padding-bottom:10px}
+.solution p,.solution ol {margin-top:0; margin-bottom:13px}
+.matching {display:grid; gap:8px}
+.match-line {display:grid; grid-template-columns:minmax(0,1fr) minmax(130px,196px); gap:12px; align-items:center; background:#f8f8fd; padding:8px 11px 8px 15px; border-radius:12px}
+select,input[type="text"] {border:1px solid #c9c5dd; border-radius:10px; padding:10px 12px; color:var(--ink); background:white; min-height:45px; width:100%}
+.form-field {display:grid; align-content:start; gap:6px; font-weight:670; min-width:0}
+.scan-layout,.export-layout,.badge-layout {display:grid; grid-template-columns:1fr .75fr; gap:18px; align-items:start}
+.scan-layout>* ,.export-layout>* ,.badge-layout>* {min-width:0}
+.order {margin:0; padding:0; list-style:none; display:grid; gap:8px}
+.order li {display:grid; grid-template-columns:23px 1fr auto; gap:8px; align-items:center; padding:8px; border:1px solid #e5e6ee; background:#fafaff; border-radius:12px}
+.order-position {text-align:center; color:#5a5872; font-weight:700}
+.order-controls {display:flex; gap:4px}
+.move {width:44px; height:44px; border:1px solid #dedcee; border-radius:9px; background:white; color:#392971; display:grid; place-items:center}
+.move .icon {width:20px; height:20px}
+.move:hover:enabled {background:#eeeaff}
+.move:disabled {color:#a7a2b5; cursor:default}
+.scan-figure {background:#f0fcf6; padding:14px; border-radius:16px}
+.scan-figure svg {display:block; width:100%; height:auto; max-height:158px}
+figcaption {color:var(--muted); font-size:.88rem; margin-top:8px}
+.data-strip {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
+.data-strip span {padding:5px 10px; border-radius:9px; background:#f5edf7; color:#673453; font-weight:660}
+.fields {display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:660px}
+.export-layout {grid-template-columns:1.05fr 1fr}
+.export-setup,.badge-setup {display:grid; gap:13px}
+.range-label {display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px; align-items:center; font-weight:670}
+input[type="range"] {width:100%; min-height:44px; accent-color:var(--accent); margin:0}
+.control-note,.status-line {font-size:.91rem; color:var(--muted)}
+.status-line:empty {display:none}
+.export-view {border:1px solid var(--line); background:#f8f8fc; padding:11px; border-radius:16px}
+.export-view canvas {width:100%; height:auto; display:block; background:#e3daf9; border-radius:9px}
+.compare {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px}
+.compare canvas {image-rendering:pixelated; aspect-ratio:1.9; object-fit:fill}
+.compare figcaption {margin-top:4px}
+.table-wrap {margin-top:15px; margin-bottom:15px; border:1px solid var(--line); border-radius:12px}
+table {width:100%; border-collapse:collapse; font-size:.95rem; text-align:left}
+th,td {padding:10px; border-bottom:1px solid var(--line)}
+th {background:#f6f5fb; font-weight:720}
+th:first-child {border-top-left-radius:11px}
+th:last-child {border-top-right-radius:11px}
+tbody tr:last-child td,tbody tr:last-child th {border-bottom:0}
+td a {display:inline-block; padding:6px 0; min-height:40px}
+.size {font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.format-questions {max-width:790px}
+.badge-layout {grid-template-columns:minmax(0,1fr) minmax(170px,.72fr)}
+.badge-figure {background:#f8f2ff; text-align:center; padding:16px; border-radius:16px}
+.badge-figure canvas {display:block; width:min(100%,224px); height:auto; aspect-ratio:1; margin:auto; border-radius:14px; image-rendering:pixelated}
+.badge-figure figcaption,.badge-setup .control-note {font-variant-numeric:tabular-nums}
+.finish {margin-top:34px; border-radius:var(--radius); padding:clamp(18px,4vw,34px); background:#23194e; color:white}
+.finish-header {display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:16px}
+.finish p {color:#e5defe; margin-top:7px}
+.finish .btn {color:#34206f; background:#f0eaff}
+.finish .btn:hover {background:#fff}
+.result {background:#34265f; border:1px solid #66539a; border-radius:15px; padding:14px 17px; margin-top:17px}
+.result ul {margin:10px 0 0; padding-left:20px}
+.result li + li {margin-top:8px}
+.result a {color:#f0eaff}
+.result strong {color:white}
+.sr-only {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0}
+.skip {position:absolute; top:8px; left:8px; transform:translateY(-160%); z-index:3; color:white; background:var(--accent-dark); padding:10px}
+.skip:focus {transform:none}
+@media (max-width:800px) {
+  .hero {grid-template-columns:1fr 1fr; gap:18px}
+  h1 {font-size:clamp(1.92rem,4.6vw,2.65rem)}
+  .reference-grid {grid-template-columns:1fr}
+}
+@media (max-width:640px) {
+  .shell {width:calc(100% - 30px)}
+  .top .shell {min-height:60px; flex-direction:column; align-items:flex-start; padding-top:12px; padding-bottom:4px}
+  nav a + a {margin-left:15px}
+  nav a {font-size:.82rem; padding-left:4px; padding-right:4px}
+  .brand {font-size:.86rem}
+  .brand-icon {width:29px;height:29px;margin-right:7px}
+  .brand-icon svg {width:19px;height:19px}
+  .hero,.overview,.scan-layout,.export-layout,.badge-layout {grid-template-columns:1fr}
+  .hero {padding-top:33px; padding-bottom:24px; gap:20px}
+  h1 {font-size:clamp(1.94rem,7.2vw,2.8rem)}
+  .hero-art {padding:9px; border-radius:19px}
+  .art-frame {border-radius:13px}
+  .overview {margin-top:18px; margin-bottom:40px; gap:9px}
+  .reference {margin-bottom:38px}
+  .matching {gap:9px}
+  .match-line {grid-template-columns:1fr; gap:5px; padding:10px 11px}
+  .fields {grid-template-columns:1fr}
+  .scan-figure {max-width:100%}
+  .badge-figure canvas {width:min(100%,180px)}
+}
+@media (max-width:365px) {
+  .order li {grid-template-columns:19px minmax(0,1fr)}
+  .order-controls {grid-column:2; justify-self:end}
+  th,td {padding:7px}
+}
+@media (prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="icon-pixels" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="icon-device" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+  <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="icon-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+</svg>
+<a class="skip" href="#main">Перейти к работе</a>
+<header class="top" id="top">
+  <div class="shell">
+    <a class="brand" href="#top"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-pixels"/></svg></span>Информатика · 7 класс</a>
+    <nav aria-label="Разделы работы">
+      <a href="#reference">Справочник</a><a href="#work">Задания</a><a href="#finish">Итоги</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="hero-wrap">
+    <div class="hero shell">
+      <div>
+        <p class="eyebrow">Практическая работа</p>
+        <h1>Сохранение растрового графического изображения в разных форматах</h1>
+        <p class="lead">Один рисунок, три файла. Узнайте, как формат влияет на размер файла и какие детали сохраняются при экспорте.</p>
+        <a class="btn btn-main" href="#work">Начать работу</a>
+      </div>
+      <figure class="hero-art">
+        <div class="art-toolbar"><span>Исходное изображение</span><span class="tool-icons" aria-hidden="true"><svg class="icon"><use href="#icon-layers"/></svg><svg class="icon"><use href="#icon-pixels"/></svg></span></div>
+        <div class="art-frame">
+          <canvas id="hero-image" width="480" height="320" role="img" aria-label="Растровый горный пейзаж на закате"></canvas>
+          <div class="pixel-detail" aria-hidden="true">
+            <canvas id="hero-detail" width="8" height="8"></canvas>
+            <svg viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".6"><path d="M10 0v80M20 0v80M30 0v80M40 0v80M50 0v80M60 0v80M70 0v80M0 10h80M0 20h80M0 30h80M0 40h80M0 50h80M0 60h80M0 70h80"/></svg>
+          </div>
+        </div>
+        <figcaption class="art-dock">
+          <span>480 × 320 пикселей · фрагмент с увеличением</span>
+          <span class="swatches" aria-hidden="true"><i style="background:#4737a4"></i><i style="background:#a86ad8"></i><i style="background:#ff8eb5"></i><i style="background:#ffcc9c"></i><i style="background:#4ba9ad"></i></span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="shell">
+    <div class="overview">
+      <section class="info"><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg><div><h2>Цель работы</h2><p>Рассчитать объём растровых данных, сохранить изображение в BMP, GIF и JPEG и сравнить полученные файлы.</p></div></section>
+      <section class="info"><svg class="icon" aria-hidden="true"><use href="#icon-device"/></svg><div><h2>Оборудование</h2><p>Компьютер и браузер. Инструмент для сохранения изображений встроен в страницу.</p></div></section>
+    </div>
+
+    <section id="reference" class="reference" aria-labelledby="ref-title">
+      <div class="section-head"><h2 id="ref-title">Краткий справочник</h2></div>
+      <div class="reference-grid">
+        <div class="ref-card">
+          <h3>От пикселей к байтам</h3>
+          <p>Растр состоит из пикселей, расположенных в строках и столбцах. При сканировании разрешение в dpi показывает число точек на дюйм. Размеры изображения в дюймах умножают на соответствующие значения dpi.</p>
+          <div class="formula-strip"><span><i>I</i> = <i>K</i> · <i>i</i></span><span><i>N</i> = 2<sup><i>i</i></sup></span></div>
+          <p><i>K</i> — число пикселей, <i>i</i> — глубина цвета в битах, <i>I</i> — объём данных о пикселях в битах без сжатия, <i>N</i> — максимальное число цветов.</p>
+          <p><strong>Пример.</strong> 32 × 16 пикселей при глубине 8 бит дают 512 × 8 = 4 096 бит, то есть 512 байт. В 1 байте 8 бит, в 1 Кбайте 1 024 байта.</p>
+        </div>
+        <div class="ref-card">
+          <h3>Что меняет формат файла</h3>
+          <p>Формат определяет, как графические данные представлены в файле.</p>
+          <div class="format-row"><span class="file-type bmp">BMP</span><p>В рассматриваемом варианте на цвет пикселя отводится 24 бита. Несжатые файлы обычно велики.</p></div>
+          <div class="format-row"><span class="file-type jpeg">JPEG</span><p>Подходит для фотографий. При сжатии часть исходной информации теряется. Степень сжатия можно менять.</p></div>
+          <div class="format-row"><span class="file-type gif">GIF</span><p>Поддерживает до 256 цветов в палитре. Подходит для простых иллюстраций и пиктограмм.</p></div>
+        </div>
+      </div>
+      <p class="source-note">Л. Л. Босова, А. Ю. Босова. «Информатика. 7 класс». § 4.2.2, с. 199–200 и § 4.2.4, с. 203–205.</p>
+    </section>
+
+    <section id="work" aria-labelledby="work-title">
+      <div class="section-head work-head">
+        <h2 id="work-title">Задания</h2>
+        <div class="progress-box"><label id="progress-label" for="progress">Решено 0 из 5</label><progress id="progress" value="0" max="5"></progress></div>
+      </div>
+
+      <article class="task" id="task-1" aria-labelledby="title-1">
+        <div class="task-heading"><span class="task-number" aria-hidden="true">1</span><h3 id="title-1">Подберите формат</h3></div>
+        <p>Соотнесите каждую ситуацию с форматом. Используйте каждый формат один раз.</p>
+        <div class="task-content matching">
+          <div class="match-line"><label for="match-photo">Фотография для сайта. Важно уменьшить размер файла, небольшие потери допустимы.</label><select id="match-photo" class="format-choice"></select></div>
+          <div class="match-line"><label for="match-icon">Простой значок из 12 цветов. Нужен формат с палитрой до 256 цветов.</label><select id="match-icon" class="format-choice"></select></div>
+          <div class="match-line"><label for="match-raw">Несжатая копия. На хранение цвета каждого пикселя отводится 24 бита.</label><select id="match-raw" class="format-choice"></select></div>
+        </div>
+        <div class="task-controls"></div><div class="feedback" role="status" hidden></div>
+        <div class="hint" id="hint-1" hidden>Найдите формат со сжатием с потерями для фотографии. Затем найдите формат с ограниченной палитрой для значка. Сопоставьте оставшийся формат с несжатой копией.</div>
+        <details class="solution"><summary>Полное решение</summary><p>Для фотографии подходит JPEG, для значка — GIF, для несжатой 24-битной копии — BMP. JPEG уменьшает размер файла с потерями, GIF хранит цвета через палитру, BMP в указанном варианте хранит 24 бита на пиксель.</p></details>
+      </article>
+
+      <article class="task" id="task-2" aria-labelledby="title-2">
+        <div class="task-heading"><span class="task-number" aria-hidden="true">2</span><h3 id="title-2">Восстановите порядок сканирования</h3></div>
+        <p>Расположите действия от настройки сканера до записи результата. Перемещайте строки кнопками вверх и вниз.</p>
+        <div class="task-content scan-layout">
+          <ol id="scan-order" class="order" aria-label="Порядок действий сканирования"></ol>
+          <figure class="scan-figure">
+            <svg viewBox="0 0 380 148" role="img" aria-label="Фрагмент изображения на бумаге и тот же фрагмент после разбиения на цветные пиксели">
+              <rect x="9" y="12" width="142" height="124" rx="15" fill="#fff" stroke="#8fbea9"/>
+              <rect x="26" y="30" width="108" height="86" rx="7" fill="#c8efe1"/>
+              <circle cx="106" cy="54" r="12" fill="#ffd18f"/>
+              <path d="M26 105 65 58 88 87 102 73 134 105v11H26Z" fill="#188b79"/>
+              <path d="M163 74h40m-11-9 11 9-11 9" fill="none" stroke="#2c6a58" stroke-width="3"/>
+              <rect x="215" y="12" width="154" height="124" rx="15" fill="#fff" stroke="#8fbea9"/>
+              <path fill="#c8efe1" d="M238 30h108v90H238Z"/>
+              <path fill="#ffd18f" d="M310 48h18v18h-18z"/>
+              <path fill="#188b79" d="M274 66h18v18h18v18h18V84h18v36H238v-18h18V84h18z"/>
+              <path d="M238 30h108v90H238zM256 30v90m18-90v90m18-90v90m18-90v90m18-90v90m-90-72h108M238 66h108M238 84h108M238 102h108" fill="none" stroke="#386e63" stroke-opacity=".58"/>
+            </svg>
+            <figcaption>Сканер превращает изображение на бумаге в сетку цветных пикселей.</figcaption>
+          </figure>
+        </div>
+        <p class="sr-only" id="order-status" role="status"></p>
+        <div class="task-controls"></div><div class="feedback" role="status" hidden></div>
+        <div class="hint" id="hint-2" hidden>Число точек на дюйм задают заранее. Чтобы определить цвет отдельной ячейки, сначала нужно разбить изображение на ячейки. Запись кодов завершает процесс.</div>
+        <details class="solution"><summary>Полное решение</summary><ol><li>Задать разрешение сканирования.</li><li>Разбить изображение на пиксели.</li><li>Определить цвет каждого пикселя.</li><li>Сохранить цвета пикселей в двоичном коде.</li></ol></details>
+      </article>
+
+      <article class="task" id="task-3" aria-labelledby="title-3">
+        <div class="task-heading"><span class="task-number" aria-hidden="true">3</span><h3 id="title-3">Рассчитайте объём скана</h3></div>
+        <p>Вы сканируете цветную иллюстрацию. Найдите количество пикселей и объём данных о них без сжатия в байтах.</p>
+        <div class="task-content">
+          <div class="data-strip"><span>Размер 2 × 1 дюйм</span><span>Разрешение 600 × 300 dpi</span><span>Глубина 24 бита</span></div>
+          <div class="fields">
+            <label class="form-field" for="pixel-count"><span>Количество пикселей, <i>K</i></span><input id="pixel-count" type="text" inputmode="numeric" autocomplete="off" maxlength="35" placeholder="Введите число"></label>
+            <label class="form-field" for="image-bytes"><span>Информационный объём, <i>I</i> в байтах</span><input id="image-bytes" type="text" inputmode="numeric" autocomplete="off" maxlength="35" placeholder="Введите число"></label>
+          </div>
+        </div>
+        <div class="task-controls"></div><div class="feedback" role="status" hidden></div>
+        <div class="hint" id="hint-3" hidden>Ширину в дюймах умножьте на первое число dpi, высоту — на второе. Перемножьте полученные размеры в пикселях. Чтобы получить ответ в байтах, переведите 24 бита в байты и умножьте на число пикселей.</div>
+        <details class="solution"><summary>Полное решение</summary><p>Ширина 2 · 600 = 1 200 пикселей, высота 1 · 300 = 300 пикселей. <i>K</i> = 1 200 · 300 = 360 000 пикселей. 24 бита = 3 байта, поэтому <i>I</i> = 360 000 · 3 = 1 080 000 байт.</p></details>
+      </article>
+
+      <article class="task" id="task-4" aria-labelledby="title-4">
+        <div class="task-heading"><span class="task-number" aria-hidden="true">4</span><h3 id="title-4">Сохраните и сравните три файла</h3></div>
+        <p>Экспортируйте пейзаж размером 480 × 320 пикселей в BMP, GIF и JPEG. Для JPEG выберите качество от 20 до 35%. Сравните увеличенные участки и размеры файлов. Чтобы сохранить копии на устройстве, используйте ссылки в таблице.</p>
+        <div class="task-content export-layout">
+          <div class="export-setup">
+            <label class="form-field" for="export-format">Формат файла<select id="export-format"><option value="BMP">BMP</option><option value="GIF">GIF</option><option value="JPEG">JPEG</option></select></label>
+            <p class="control-note" id="format-note"></p>
+            <div id="quality-panel" hidden>
+              <label class="range-label" for="jpeg-quality">Качество JPEG <output id="quality-value" for="jpeg-quality">85%</output></label>
+              <input id="jpeg-quality" type="range" min="10" max="100" step="1" value="85">
+              <p class="control-note">Снижение качества усиливает сжатие.</p>
+            </div>
+            <div><button id="export-button" class="btn btn-light" type="button">Экспортировать BMP</button></div>
+            <p class="status-line" id="export-status" role="status"></p>
+          </div>
+          <div class="export-view">
+            <canvas id="preview-image" width="480" height="320" role="img" aria-label="Предпросмотр выбранного формата"></canvas>
+            <div class="compare">
+              <figure><canvas id="original-crop" width="76" height="40" role="img" aria-label="Увеличенный участок исходного пейзажа"></canvas><figcaption>Исходный фрагмент</figcaption></figure>
+              <figure><canvas id="preview-crop" width="76" height="40" role="img" aria-label="Увеличенный участок после преобразования"></canvas><figcaption id="preview-caption">Фрагмент BMP</figcaption></figure>
+            </div>
+            <p class="control-note" id="preview-note"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Размеры и ссылки на экспортированные файлы</caption>
+            <thead><tr><th scope="col">Формат</th><th scope="col">Размер</th><th scope="col">Копия файла</th></tr></thead>
+            <tbody>
+              <tr data-export="BMP"><th scope="row">BMP</th><td class="size">—</td><td class="copy">—</td></tr>
+              <tr data-export="GIF"><th scope="row">GIF</th><td class="size">—</td><td class="copy">—</td></tr>
+              <tr data-export="JPEG"><th scope="row">JPEG</th><td class="size">—</td><td class="copy">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fields format-questions">
+          <label class="form-field" for="smallest">Какой из ваших файлов меньше всего?<select id="smallest" class="format-choice"></select></label>
+          <label class="form-field" for="jpeg-effect">Что произошло с данными о цвете при сжатии JPEG?
+            <select id="jpeg-effect"><option value="">Выберите ответ</option><option value="exact">Каждый цвет сохранён точно</option><option value="palette">Использована палитра из 256 цветов</option><option value="loss">Часть исходной информации потеряна</option><option value="pixels">В файле стало меньше пикселей</option></select>
+          </label>
+        </div>
+        <div class="task-controls"></div><div class="feedback" role="status" hidden></div>
+        <div class="hint" id="hint-4" hidden>После каждого выбора формата нажмите «Экспортировать». Для JPEG сначала установите нужное качество. Сравнивайте размеры в байтах из таблицы. В увеличенном фрагменте JPEG посмотрите на границу горы и неба: при сильном сжатии появляются искажения.</div>
+        <details class="solution"><summary>Полное решение</summary><p>Создайте BMP, GIF и JPEG с качеством от 20 до 35%. Наименьший размер определите по фактически созданным копиям. При сжатии JPEG часть исходной информации теряется. В этом опыте ширина и высота в пикселях сохраняются.</p><p id="export-solution"></p></details>
+      </article>
+
+      <article class="task" id="task-5" aria-labelledby="title-5">
+        <div class="task-heading"><span class="task-number" aria-hidden="true">5</span><h3 id="title-5">Настройте палитру значка</h3></div>
+        <p>Для значка 64 × 64 пикселя нужны 12 цветов. Установите наименьшую глубину, при которой видны все 12 цветов. Выберите формат с палитрой до 256 цветов и запишите объём данных о пикселях без сжатия в Кбайтах.</p>
+        <div class="task-content badge-layout">
+          <div class="badge-setup">
+            <label class="form-field" for="badge-depth">Глубина цвета<select id="badge-depth"><option value="1">1 бит</option><option value="2">2 бита</option><option value="4">4 бита</option><option value="8">8 бит</option></select></label>
+            <label class="form-field" for="badge-format">Формат сохранения<select id="badge-format" class="format-choice"></select></label>
+            <label class="form-field" for="badge-size">Объём данных о пикселях, Кбайт<input id="badge-size" type="text" inputmode="decimal" autocomplete="off" maxlength="35" placeholder="Введите число"></label>
+          </div>
+          <figure class="badge-figure">
+            <canvas id="badge-image" width="64" height="64" role="img" aria-label="Пиксельный значок с выбранной палитрой"></canvas>
+            <figcaption id="badge-caption" aria-live="polite"></figcaption>
+          </figure>
+        </div>
+        <div class="task-controls"></div><div class="feedback" role="status" hidden></div>
+        <div class="hint" id="hint-5" hidden>Вычислите 2<sup><i>i</i></sup> для каждой глубины. Найдите первое значение, которого хватает на 12 цветов. Затем умножьте 64 · 64 на глубину цвета и переведите результат из битов в байты, а из байтов — в Кбайты.</div>
+        <details class="solution"><summary>Полное решение</summary><p>Два бита дают 2² = 4 цвета, а четыре бита — 2⁴ = 16 цветов. Для 12 цветов подходят 4 бита. Выбираем 4 бита и GIF. <i>I</i> = 64 · 64 · 4 = 16 384 бита = 2 048 байт = 2 Кбайт. Это объём данных о пикселях без сжатия.</p></details>
+      </article>
+    </section>
+
+    <section class="finish" id="finish" aria-labelledby="finish-title">
+      <div class="finish-header"><h2 id="finish-title">Итоги работы</h2><button type="button" id="finish-button" class="btn" aria-controls="result" aria-expanded="false">Завершить</button></div>
+      <div class="result" id="result" tabindex="-1" hidden></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const formats = ["BMP", "GIF", "JPEG"];
+const printNumber = new Intl.NumberFormat("ru-RU");
+const bytes = size => printNumber.format(size) + " байт";
+const formatDetails = {
+  BMP: "Несжатый образец. Глубина цвета 24 бита.",
+  GIF: "В этом образце используется палитра из 256 цветов.",
+  JPEG: "Качество влияет на размер файла и видимость искажений."
+};
+
+for (const choice of document.querySelectorAll(".format-choice")) {
+  choice.add(new Option("Выберите формат", ""));
+  for (const format of formats) choice.add(new Option(format, format));
+}
+
+function makeButton(label, style) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn " + style;
+  button.textContent = label;
+  return button;
+}
+
+function readNumber(id, unit) {
+  const raw = byId(id).value.trim();
+  const pattern = {
+    pixels: /^([0-9.,\s]+)(?:\s*(?:пикс\.?|пиксел(?:ь|я|ей)))?$/iu,
+    bytes: /^([0-9.,\s]+)(?:\s*(?:б|байт(?:а|ов)?))?$/iu,
+    kilobytes: /^([0-9.,\s]+)(?:\s*(?:кб|кбайт(?:а|ов)?))?$/iu
+  }[unit];
+  const parsed = raw.match(pattern);
+  if (!parsed) return NaN;
+  const digits = parsed[1].trim().replace(/\s/gu, "").replace(",", ".");
+  return /^\d+(?:\.\d+)?$/u.test(digits) ? Number(digits) : NaN;
+}
+
+const steps = {
+  dpi: "Задать разрешение сканирования",
+  split: "Разбить изображение на пиксели",
+  color: "Определить цвет каждого пикселя",
+  save: "Сохранить цвета пикселей в двоичном коде"
+};
+const expectedOrder = ["dpi", "split", "color", "save"];
+const scanOrder = ["color", "dpi", "save", "split"];
+const savedFiles = new Map();
+
+const checks = [
+  {
+    title: "Выбор формата",
+    success: "Подобраны форматы для фотографии, значка и несжатой копии.",
+    repeat: "Повторите, для каких изображений подходят BMP, GIF и JPEG.",
+    evaluate() {
+      const actual = ["match-photo", "match-icon", "match-raw"].map(id => byId(id).value);
+      if (actual.includes("")) return [false, "Выберите формат для каждой из трёх ситуаций."];
+      if (new Set(actual).size !== 3) return [false, "Один из форматов использован несколько раз. Каждой ситуации соответствует отдельный формат."];
+      const expected = ["JPEG", "GIF", "BMP"];
+      const context = ["фотографии для сайта", "значка с ограниченной палитрой", "несжатой 24-битной копии"];
+      const mismatches = context.filter((_, index) => actual[index] !== expected[index]);
+      if (mismatches.length) return [false, "Пересмотрите выбор для " + mismatches.join(", ") + ". Сопоставьте требование из условия со свойством формата."];
+      return [true, "JPEG подходит для фотографии, GIF — для значка с ограниченной палитрой, BMP — для несжатой 24-битной копии."];
+    }
+  },
+  {
+    title: "Порядок сканирования",
+    success: "Установлена последовательность от настройки сканера до записи данных.",
+    repeat: "Повторите последовательность сканирования изображения.",
+    evaluate() {
+      const wrong = scanOrder.findIndex((step, index) => step !== expectedOrder[index]);
+      const advice = [
+        "Пересмотрите первый шаг. Разрешение сканирования задают до обработки изображения.",
+        "Пересмотрите второй шаг. После выбора разрешения сканеру нужно выделить отдельные пиксели.",
+        "Пересмотрите третий шаг. После разбиения определите, какую информацию о пикселе предстоит закодировать.",
+        "Проверьте, на каком этапе записываются сведения о цветах."
+      ];
+      return wrong === -1
+        ? [true, "Сначала задают разрешение, затем выделяют пиксели и определяют их цвета. В конце сведения о цветах записывают в двоичном коде."]
+        : [false, advice[wrong]];
+    }
+  },
+  {
+    title: "Информационный объём",
+    success: "Рассчитаны число пикселей и объём данных в байтах.",
+    repeat: "Потренируйтесь переводить dpi в размеры растра и биты в байты.",
+    evaluate() {
+      const count = readNumber("pixel-count", "pixels");
+      const size = readNumber("image-bytes", "bytes");
+      if (Number.isNaN(count) || Number.isNaN(size)) return [false, "Введите два числа: количество пикселей и информационный объём в байтах."];
+      if (count !== 360000) return [false, "Пересчитайте число пикселей. Умножьте ширину в дюймах на 600, высоту в дюймах — на 300, затем перемножьте результаты."];
+      if (size !== 1080000) return [false, "Число пикселей рассчитано правильно. Для объёма в байтах сначала переведите глубину 24 бита в байты."];
+      return [true, "В растре 1 200 · 300 = 360 000 пикселей. По 3 байта на пиксель дают 1 080 000 байт."];
+    }
+  },
+  {
+    title: "Экспорт и сравнение",
+    success: "Созданы три файла, сопоставлены их размеры и учтены потери в JPEG.",
+    repeat: "Повторите экспорт и сравните размеры созданных файлов и фрагменты изображения.",
+    evaluate() {
+      const missing = formats.filter(format => !savedFiles.has(format));
+      if (missing.length) return [false, "Сначала экспортируйте образец в " + missing.join(", ") + ". Новые файлы появятся в таблице."];
+      const quality = savedFiles.get("JPEG").quality;
+      if (quality < 20 || quality > 35) return [false, "В таблице JPEG с качеством " + quality + "%. Установите от 20 до 35% и экспортируйте JPEG ещё раз."];
+      const winner = byId("smallest").value;
+      const effect = byId("jpeg-effect").value;
+      if (!winner || !effect) return [false, "Ответьте на оба вопроса под таблицей."];
+      if (savedFiles.get(winner).size !== minimumExportSize()) return [false, "Сравните все три числа в столбце «Размер» и выберите формат файла, у которого число байтов наименьшее."];
+      if (effect !== "loss") return [false, "Формат с наименьшим размером найден. Теперь вспомните, сохраняет ли JPEG все исходные данные о цвете при сильном сжатии."];
+      return [true, winner + " занимает " + bytes(minimumExportSize()) + " — это наименьший размер в вашем опыте. В JPEG часть исходных данных о цвете теряется при сжатии."];
+    }
+  },
+  {
+    title: "Палитра значка",
+    success: "Подобраны глубина цвета и формат для значка, рассчитан объём данных.",
+    repeat: "Повторите, как связаны глубина цвета, ёмкость палитры и объём растра.",
+    evaluate() {
+      const depth = Number(byId("badge-depth").value);
+      const format = byId("badge-format").value;
+      const size = readNumber("badge-size", "kilobytes");
+      if (depth < 4) return [false, "При глубине " + depth + " бита доступны только " + 2 ** depth + " цвета. Для значка нужно сохранить 12."];
+      if (depth > 4) return [false, "Все 12 цветов помещаются в палитру. Попробуйте меньшую глубину, чтобы затратить меньше битов на пиксель."];
+      if (format !== "GIF") return [false, "Глубина подобрана. Для простой пиктограммы выберите формат, у которого палитра ограничена 256 цветами."];
+      if (size !== 2) return [false, "Глубина и формат правильные. Для расчёта умножьте число пикселей на 4 бита, затем переведите биты в Кбайты."];
+      return [true, "Четырёх битов хватает для палитры из 12 цветов. Для значка подходит GIF. 64 · 64 · 4 = 16 384 бита, или 2 Кбайт данных о пикселях."];
+    }
+  }
+];
+
+const result = byId("result");
+const attempts = checks.map(() => "untested");
+
+function renderResult() {
+  const solved = attempts.filter(state => state === "correct").length;
+  const intro = document.createElement("p");
+  if (solved === checks.length) {
+    intro.textContent = "Выполнены все " + checks.length + " заданий.";
+  } else {
+    const untested = attempts.filter(state => state === "untested").length;
+    const changed = attempts.filter(state => state === "changed").length;
+    const text = ["Решено " + solved + " из " + checks.length + "."];
+    if (untested) text.push("Заданий без проверки — " + untested + ".");
+    if (changed) text.push("Ответов, изменённых после проверки, — " + changed + ".");
+    intro.textContent = text.join(" ");
+  }
+  const list = document.createElement("ul");
+  for (const [index, check] of checks.entries()) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#task-" + (index + 1);
+    link.textContent = check.title;
+    const advice = {
+      correct: check.success,
+      incorrect: check.repeat,
+      changed: "Проверьте обновлённый ответ кнопкой «Готово».",
+      untested: "Задание ещё не проверено."
+    };
+    item.append(link, " — " + advice[attempts[index]]);
+    list.append(item);
+  }
+  result.textContent = "";
+  result.append(intro, list);
+}
+
+function updateProgress() {
+  const solved = attempts.filter(state => state === "correct").length;
+  byId("progress").value = solved;
+  byId("progress-label").textContent = "Решено " + solved + " из " + checks.length;
+  if (!result.hidden) renderResult();
+}
+
+function invalidate(index) {
+  if (attempts[index] === "untested" || attempts[index] === "changed") return;
+  attempts[index] = "changed";
+  const feedback = byId("task-" + (index + 1)).querySelector(".feedback");
+  feedback.classList.remove("good");
+  feedback.textContent = "Ответ изменён. Нажмите «Готово», чтобы проверить его.";
+  updateProgress();
+}
+
+for (const [index, check] of checks.entries()) {
+  const task = byId("task-" + (index + 1));
+  const controls = task.querySelector(".task-controls");
+  const feedback = task.querySelector(".feedback");
+  const hint = task.querySelector(".hint");
+  const checkButton = makeButton("Готово", "btn-main");
+  const hintButton = makeButton("Помогите", "btn-light");
+  hintButton.setAttribute("aria-controls", hint.id);
+  hintButton.setAttribute("aria-expanded", "false");
+  controls.append(checkButton, hintButton);
+  checkButton.addEventListener("click", () => {
+    const [correct, message] = check.evaluate();
+    attempts[index] = correct ? "correct" : "incorrect";
+    feedback.hidden = false;
+    feedback.classList.toggle("good", correct);
+    feedback.textContent = message;
+    updateProgress();
+  });
+  hintButton.addEventListener("click", () => {
+    hint.hidden = !hint.hidden;
+    hintButton.setAttribute("aria-expanded", String(!hint.hidden));
+  });
+  task.addEventListener("input", event => {
+    if (!event.target.closest(".export-setup")) invalidate(index);
+  });
+  task.addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.target.matches('input[type="text"]')) {
+      event.preventDefault();
+      checkButton.click();
+    }
+  });
+}
+
+byId("finish-button").addEventListener("click", () => {
+  result.hidden = false;
+  renderResult();
+  byId("finish-button").setAttribute("aria-expanded", "true");
+  result.focus({preventScroll:true});
+  result.scrollIntoView({block:"nearest"});
+});
+
+function renderOrder() {
+  const order = byId("scan-order");
+  order.textContent = "";
+  const arrows = [[-1, "up", "Поднять"], [1, "down", "Опустить"]];
+  scanOrder.forEach((step, index) => {
+    const item = document.createElement("li");
+    const position = document.createElement("span");
+    position.className = "order-position";
+    position.textContent = String(index + 1);
+    position.setAttribute("aria-hidden", "true");
+    const title = document.createElement("span");
+    title.textContent = steps[step];
+    const controls = document.createElement("span");
+    controls.className = "order-controls";
+    for (const [offset, icon, label] of arrows) {
+      const next = index + offset;
+      const button = document.createElement("button");
+      button.className = "move";
+      button.id = "move-" + step + "-" + icon;
+      button.type = "button";
+      button.setAttribute("aria-label", label + " «" + steps[step] + "»");
+      button.disabled = next < 0 || next >= scanOrder.length;
+      button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-' + icon + '"/></svg>';
+      button.addEventListener("click", () => {
+        [scanOrder[index], scanOrder[next]] = [scanOrder[next], scanOrder[index]];
+        renderOrder();
+        const sameDirection = byId(button.id);
+        const otherDirection = byId("move-" + step + "-" + (icon === "up" ? "down" : "up"));
+        (sameDirection.disabled ? otherDirection : sameDirection).focus({preventScroll:true});
+        byId("order-status").textContent = "«" + steps[step] + "» — позиция " + (next + 1) + ".";
+        invalidate(1);
+      });
+      controls.append(button);
+    }
+    item.append(position, title, controls);
+    order.append(item);
+  });
+}
+renderOrder();
+
+// Create the shared raster locally so each export starts with the same pixels.
+function drawLandscape(canvas) {
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+  let seed = 7910;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function gradient(top, bottom, colors) {
+    const result = ctx.createLinearGradient(0, top, 0, bottom);
+    colors.forEach(([position, color]) => result.addColorStop(position, color));
+    return result;
+  }
+  function ridge(points, fill) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (const [x, y] of points.slice(1)) ctx.lineTo(x,y);
+    ctx.lineTo(points[points.length - 1][0], height);
+    ctx.lineTo(points[0][0], height);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  ctx.fillStyle = gradient(0, 210, [[0,"#221958"],[.28,"#544396"],[.61,"#ac63bd"],[.85,"#ed87ad"],[1,"#ffc39d"]]);
+  ctx.fillRect(0,0,width,height);
+  for (let index = 0; index < 2100; index++) {
+    const x = Math.floor(random() * width);
+    const y = Math.floor(random() * 200);
+    ctx.fillStyle = random() > .5 ? "#ffe8da24" : "#1b145b22";
+    ctx.fillRect(x,y,1 + Math.floor(random() * 3),1);
+  }
+  for (let index = 0; index < 35; index++) {
+    const x = 10 + random() * 460;
+    const y = 8 + random() * 110;
+    const size = random() > .88 ? 2 : 1;
+    ctx.fillStyle = "rgba(255,235,235," + (.23 + random() * .63) + ")";
+    ctx.fillRect(Math.floor(x),Math.floor(y),size,size);
+  }
+  ctx.strokeStyle="#ffefd5af";
+  ctx.lineWidth=1;
+  for (const [x,y] of [[93,45],[367,42],[412,76],[52,88]]) {
+    ctx.beginPath();
+    ctx.moveTo(x-4,y); ctx.lineTo(x+4,y);
+    ctx.moveTo(x,y-4); ctx.lineTo(x,y+4);
+    ctx.stroke();
+  }
+  const glow = ctx.createRadialGradient(294,132,34,294,132,95);
+  glow.addColorStop(0,"#ffbb8e9c"); glow.addColorStop(1,"#ffbd9000");
+  ctx.fillStyle = glow;
+  ctx.fillRect(193,31,202,202);
+  ctx.beginPath();
+  ctx.arc(294,126,54,0,Math.PI * 2);
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = gradient(72,180,[[0,"#fff2c9"],[.55,"#ffd397"],[1,"#ff8e9d"]]);
+  ctx.fillRect(237,70,114,111);
+  for (let index = 0; index < 17; index++) {
+    const y = 113 + index * 4;
+    ctx.fillStyle = "rgba(169,63,146," + (.05 + index * .014) + ")";
+    ctx.fillRect(237,y,114,1 + Math.floor(index / 6));
+  }
+  ctx.restore();
+  const far = [[0,164],[27,158],[56,168],[92,141],[111,137],[137,149],[148,147],[177,171],[211,163],[230,169],[254,155],[281,175],[302,156],[320,160],[346,139],[356,142],[375,129],[401,145],[418,141],[453,157],[480,147]];
+  const middle = [[0,184],[27,177],[51,182],[88,155],[112,170],[133,163],[158,182],[188,192],[226,178],[245,184],[266,174],[306,190],[345,164],[360,180],[387,152],[417,172],[438,159],[461,170],[480,161]];
+  ridge(far,gradient(129,224,[[0,"#8a61bf"],[1,"#e987a8"]]));
+  ridge(middle,gradient(152,225,[[0,"#513580"],[.75,"#80538f"],[1,"#be769d"]]));
+  ctx.fillStyle = gradient(194,height,[[0,"#6961a7"],[.14,"#524489"],[.5,"#423678"],[1,"#211e55"]]);
+  ctx.fillRect(0,194,width,height-194);
+  for (let index = 0; index < 1700; index++) {
+    const y = 195 + random() * 125;
+    const x = random() * 480;
+    const glint = Math.abs(x-288) < 41 + (y-194)*.23;
+    ctx.fillStyle = glint ? ["#ffab9c70","#ffb7c188","#b4a4ff66"][index % 3] : ["#a99ff33e","#b56db04a","#29245383"][index % 3];
+    ctx.fillRect(Math.floor(x),Math.floor(y),1 + Math.floor(random() * (glint ? 25 : 33)),1 + Math.floor(random() * 2));
+  }
+  for (const [x,y,w] of [[222,205,61],[257,218,94],[279,225,52],[206,233,66],[271,248,50],[268,280,82],[207,290,23]]) {
+    ctx.fillStyle = "#ffc1a980";
+    ctx.fillRect(x,y,w,1);
+  }
+  ridge([[0,223],[21,222],[43,232],[64,237],[76,248],[111,252],[128,270],[152,273],[161,286],[209,297],[226,319]],gradient(222,height,[[0,"#302665"],[1,"#1e184a"]]));
+  ridge([[360,320],[391,300],[410,287],[437,284],[453,273],[480,272]],gradient(267,height,[[0,"#352757"],[1,"#201a41"]]));
+  for (let index = 0; index < 290; index++) {
+    const x = random() * 220;
+    const y = 226 + x * .443 + random() * 88;
+    ctx.fillStyle = index % 2 ? "#8c72ca42" : "#61bdbe47";
+    ctx.fillRect(Math.floor(x),Math.floor(y),1 + Math.floor(random() * 7),1);
+  }
+  for (const [x,y,scale] of [[15,231,1.3],[29,228,.68],[45,240,1],[64,244,.67],[470,279,1],[450,289,.64]]) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    ctx.fillStyle = "#252051";
+    ctx.fillRect(-1,-27,3,31);
+    for (const [top,bottom,size] of [[-36,-23,6],[-29,-14,9],[-20,-5,12]]) {
+      ctx.beginPath(); ctx.moveTo(0,top); ctx.lineTo(-size,bottom); ctx.lineTo(size,bottom); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+const source = byId("hero-image");
+drawLandscape(source);
+const width = source.width;
+const height = source.height;
+const pixelData = source.getContext("2d").getImageData(0,0,width,height);
+byId("hero-detail").getContext("2d").drawImage(source,343,112,8,8,0,0,8,8);
+function drawCrop(target, image) {
+  target.getContext("2d").drawImage(image,320,139,76,40,0,0,76,40);
+}
+drawCrop(byId("original-crop"), source);
+
+function makeBmp() {
+  const rowBytes = Math.ceil(width * 3 / 4) * 4;
+  const buffer = new ArrayBuffer(54 + rowBytes * height);
+  const view = new DataView(buffer);
+  const output = new Uint8Array(buffer);
+  output[0] = 66; output[1] = 77;
+  view.setUint32(2, output.length, true);
+  view.setUint32(10, 54, true);
+  view.setUint32(14, 40, true);
+  view.setInt32(18, width, true);
+  view.setInt32(22, height, true);
+  view.setUint16(26, 1, true);
+  view.setUint16(28, 24, true);
+  view.setUint32(34, rowBytes * height, true);
+  for (let y = 0; y < height; y++) {
+    const start = (height - 1 - y) * width * 4;
+    for (let x = 0; x < width; x++) {
+      const input = start + x * 4;
+      const index = 54 + y * rowBytes + 3 * x;
+      output[index] = pixelData.data[input + 2];
+      output[index + 1] = pixelData.data[input + 1];
+      output[index + 2] = pixelData.data[input];
+    }
+  }
+  return new Blob([buffer], {type:"image/bmp"});
+}
+
+const gifPalette = Array.from({length:256}, (_, i) => [
+  Math.round((i >> 5) * 255 / 7),
+  Math.round((i >> 2 & 7) * 255 / 7),
+  (i & 3) * 85
+]);
+const gifIndices = new Uint8Array(width * height);
+const gifPreview = document.createElement("canvas");
+gifPreview.width = width;
+gifPreview.height = height;
+const gifContext = gifPreview.getContext("2d");
+const indexedPixels = gifContext.createImageData(width, height);
+for (let i = 0; i < gifIndices.length; i++) {
+  const p = i * 4;
+  const [r,g,b] = pixelData.data.subarray(p, p + 3);
+  const paletteIndex = (Math.round(r * 7 / 255) << 5) | (Math.round(g * 7 / 255) << 2) | Math.round(b * 3 / 255);
+  gifIndices[i] = paletteIndex;
+  indexedPixels.data.set(gifPalette[paletteIndex],p);
+  indexedPixels.data[p + 3] = 255;
+}
+gifContext.putImageData(indexedPixels,0,0);
+
+function encodeGifPixels(indices) {
+  const stream = [];
+  const dictionary = new Map();
+  let codeBits = 9;
+  let nextCode = 258;
+  let buffer = 0;
+  let bitCount = 0;
+
+  function writeCode(code) {
+    buffer |= code << bitCount;
+    bitCount += codeBits;
+    while (bitCount >= 8) {
+      stream.push(buffer & 255);
+      buffer >>>= 8;
+      bitCount -= 8;
+    }
+  }
+
+  writeCode(256);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const color = indices[i];
+    const key = (prefix << 8) | color;
+    const known = dictionary.get(key);
+    if (known !== undefined) {
+      prefix = known;
+      continue;
+    }
+    writeCode(prefix);
+    if (nextCode === 4096) {
+      writeCode(256);
+      dictionary.clear();
+      nextCode = 258;
+      codeBits = 9;
+    } else {
+      // The decoder adds the same entry when it reads the next emitted code.
+      if (nextCode === 1 << codeBits) codeBits++;
+      dictionary.set(key, nextCode++);
+    }
+    prefix = color;
+  }
+  writeCode(prefix);
+  if (nextCode === 1 << codeBits && codeBits < 12) codeBits++;
+  writeCode(257);
+  if (bitCount) stream.push(buffer & 255);
+  return stream;
+}
+
+function makeGif() {
+  const le = n => [n & 255,n >> 8];
+  const header = [...new TextEncoder().encode("GIF89a"),...le(width),...le(height),0xf7,0,0];
+  const pixels = encodeGifPixels(gifIndices);
+  const data = [...header,...gifPalette.flat(),0x2c,0,0,0,0,...le(width),...le(height),0,8];
+  for (let start = 0; start < pixels.length; start += 255) {
+    const block = pixels.slice(start,start + 255);
+    data.push(block.length,...block);
+  }
+  data.push(0,0x3b);
+  return new Blob([new Uint8Array(data)], {type:"image/gif"});
+}
+
+function makeJpeg(quality) {
+  return new Promise((resolve,reject) => {
+    source.toBlob(blob => {
+      if (blob?.type === "image/jpeg") resolve(blob);
+      else reject(new Error("JPEG export unavailable"));
+    }, "image/jpeg", quality / 100);
+  });
+}
+
+function imageFromBlob(blob) {
+  return new Promise((resolve,reject) => {
+    const objectUrl = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(objectUrl); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Image preview unavailable")); };
+    image.src = objectUrl;
+  });
+}
+
+const exportFormat = byId("export-format");
+const qualityInput = byId("jpeg-quality");
+const exportButton = byId("export-button");
+const exportStatus = byId("export-status");
+const previewNote = byId("preview-note");
+let previewRequest = 0;
+let previewTimer;
+
+function showPreview(image, label) {
+  const preview = byId("preview-image");
+  preview.getContext("2d").drawImage(image,0,0);
+  preview.setAttribute("aria-label", "Предпросмотр " + label);
+  drawCrop(byId("preview-crop"), image);
+  byId("preview-caption").textContent = "Фрагмент " + label;
+}
+
+function updateExportPreview() {
+  const format = exportFormat.value;
+  const quality = Number(qualityInput.value);
+  const request = ++previewRequest;
+  clearTimeout(previewTimer);
+  byId("quality-panel").hidden = format !== "JPEG";
+  byId("quality-value").value = quality + "%";
+  byId("format-note").textContent = formatDetails[format];
+  exportButton.textContent = "Экспортировать " + format;
+  previewNote.textContent = "";
+  if (format !== "JPEG") {
+    showPreview(format === "GIF" ? gifPreview : source,format);
+    return;
+  }
+  previewNote.textContent = "Обновляется предпросмотр JPEG…";
+  previewTimer = setTimeout(async () => {
+    try {
+      const encoded = await makeJpeg(quality);
+      const image = await imageFromBlob(encoded);
+      if (request !== previewRequest) return;
+      showPreview(image,"JPEG " + quality + "%");
+      previewNote.textContent = "";
+    } catch {
+      if (request !== previewRequest) return;
+      showPreview(source,"исходника");
+      previewNote.textContent = "Не удалось показать JPEG в этом браузере.";
+    }
+  }, 70);
+}
+exportFormat.addEventListener("change", updateExportPreview);
+qualityInput.addEventListener("input", updateExportPreview);
+updateExportPreview();
+
+function minimumExportSize() {
+  return Math.min(...Array.from(savedFiles.values(), file => file.size));
+}
+function showExportSolution() {
+  const solution = byId("export-solution");
+  if (savedFiles.size < formats.length) {
+    solution.textContent = "После экспорта трёх файлов здесь появится результат сравнения.";
+    return;
+  }
+  const sizes = formats.map(format => format + " — " + bytes(savedFiles.get(format).size)).join(", ");
+  const smallest = formats.filter(format => savedFiles.get(format).size === minimumExportSize()).join(" и ");
+  solution.textContent = "Ваши копии: " + sizes + ". Наименьший размер — у " + smallest + ".";
+}
+showExportSolution();
+
+exportButton.addEventListener("click", async () => {
+  const format = exportFormat.value;
+  const quality = Number(qualityInput.value);
+  exportButton.disabled = true;
+  exportStatus.textContent = "Создаётся файл " + format + "…";
+  try {
+    let blob;
+    if (format === "BMP") blob = makeBmp();
+    if (format === "GIF") blob = makeGif();
+    if (format === "JPEG") blob = await makeJpeg(quality);
+
+    const url = URL.createObjectURL(blob);
+    const previous = savedFiles.get(format);
+    const sizeChanged = !previous || previous.quality !== (format === "JPEG" ? quality : null) || previous.size !== blob.size;
+    if (previous) URL.revokeObjectURL(previous.url);
+    savedFiles.set(format, {url, size:blob.size, quality:format === "JPEG" ? quality : null});
+
+    const row = document.querySelector('tr[data-export="' + format + '"]');
+    row.querySelector("th").textContent = format === "JPEG" ? "JPEG " + quality + "%" : format;
+    row.querySelector(".size").textContent = bytes(blob.size);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "peyzazh." + {BMP:"bmp",GIF:"gif",JPEG:"jpg"}[format];
+    link.textContent = "Скачать";
+    link.setAttribute("aria-label", "Скачать файл " + format);
+    const copy = row.querySelector(".copy");
+    copy.textContent = "";
+    copy.append(link);
+    exportStatus.textContent = "Создан файл " + format + " размером " + bytes(blob.size) + ".";
+    if (sizeChanged) invalidate(3);
+    showExportSolution();
+  } catch {
+    exportStatus.textContent = "Не удалось экспортировать " + format + ". Попробуйте снова.";
+  } finally {
+    exportButton.disabled = false;
+  }
+});
+
+const badgePalette = ["#172146","#f1eafb","#9257db","#b47def","#ef73b8","#ffa0c5","#f8af71","#ffe29a","#357eaa","#50c6cb","#448d70","#9be6b5"];
+const lowPalettes = {
+  1:["#171a41","#f5edff"],
+  2:["#171a41","#8558ce","#f6b883","#f5edff"]
+};
+const lowIndexes = {
+  1:[0,1,0,1,0,1,1,1,0,1,0,1],
+  2:[0,3,1,1,1,2,2,3,0,3,0,2]
+};
+const badge = byId("badge-image");
+function drawBadge() {
+  const depth = Number(byId("badge-depth").value);
+  const format = byId("badge-format").value;
+  const ctx = badge.getContext("2d");
+  const palette = lowPalettes[depth] ?? badgePalette;
+  function block(color,x,y,w,h) {
+    ctx.fillStyle = lowIndexes[depth] ? palette[lowIndexes[depth][color]] : palette[color];
+    ctx.fillRect(x,y,w,h);
+  }
+  block(0,0,0,64,64);
+  block(2,1,1,62,62);
+  block(3,3,3,58,58);
+  block(0,5,5,54,54);
+  block(8,5,36,54,23);
+  block(9,5,47,54,12);
+  block(6,22,12,20,22);
+  block(7,26,9,12,28);
+  block(5,22,27,20,7);
+  block(4,26,34,12,3);
+  block(1,26,14,7,4);
+  block(10,5,39,19,20);
+  block(10,41,38,18,21);
+  block(11,8,35,11,6);
+  block(11,44,34,11,6);
+  block(11,13,44,12,3);
+  block(11,36,43,10,3);
+  block(1,13,17,2,2);
+  block(1,50,21,2,2);
+  block(1,24,51,16,2);
+  block(8,22,55,20,2);
+  byId("badge-caption").textContent = "64 × 64 · " + palette.length + " цветов в значке · до " + printNumber.format(2 ** depth) + " в палитре" + (format ? " · " + format : "");
+}
+byId("badge-depth").addEventListener("change", drawBadge);
+byId("badge-format").addEventListener("change", drawBadge);
+drawBadge();
+</script>
+</body>
+</html>
